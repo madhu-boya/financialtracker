@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>{{ report_title|default:'Monthly Report' }}</h2>
+
+<form method="get" class="row g-3 mb-4">
+    <div class="col-auto">
+        <label class="form-label" for="month">Month</label>
+        <select class="form-select" id="month" name="month">
+            {% for value,label in months %}
+                <option value="{{ value }}" {% if selected_month == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <label class="form-label" for="year">Year</label>
+        <select class="form-select" id="year" name="year">
+            {% for year in years %}
+                <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto align-self-end">
+        <button type="submit" class="btn btn-primary">Show</button>
+    </div>
+</form>
+
+{% if not monthly_transactions_exist %}
+<div class="alert alert-warning">No transactions found for the selected month. Showing all-time totals instead.</div>
+{% endif %}
+
+<div class="row mb-3">
+    <div class="col">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5>Income</h5>
+                <p>${{ income }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h5>Expenses</h5>
+                <p>${{ expenses }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Transactions:</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t.date }}</td>
+            <td>{{ t.get_type_display }}</td>
+            <td>{{ t.category }}</td>
+            <td>${{ t.amount }}</td>
+            <td>{{ t.description }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No transactions found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
